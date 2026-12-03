@@ -1,0 +1,750 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hyp}{\mathbb{H}}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Orbital Counting Versus Ball Volume on Cartan--Hadamard Manifolds]{Non-Monotonicity and a Sharp Quarter-Pinching Dichotomy for Volume-Normalized Orbital Counting on Cartan--Hadamard Manifolds}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 53C20, 20F65; Secondary 53C21, 20H10, 37D40, 51M10}
+\keywords{Cartan--Hadamard manifold, orbital counting function, Riemannian ball volume, quarter-pinched negative curvature, horospherical lattice, warped product, Schottky group, critical exponent}
+
+\begin{document}
+
+\begin{abstract}
+Let $M$ be a Cartan--Hadamard $n$-manifold with Riemannian distance $d$ and open-ball
+volume $V(x, \rho)$, and let $\Gamma \le \mathrm{Isom}(M)$ be a discrete isometry group with
+orbital counting function $N_\Gamma(x, \rho) = \#\{\gamma \in \Gamma : d(x, \gamma x) \le \rho\}$.
+We study asymptotic quasi-monotonicity of the normalized orbital ratio
+$F_{\Gamma, x}(\rho) = N_\Gamma(x, \rho) / V(x, \rho)$---the existence of $\rho_0 \ge 0$ and
+$C > 0$ with $F_{\Gamma, x}(\rho_2) \le C\, F_{\Gamma, x}(\rho_1)$ for all
+$\rho_2 \ge \rho_1 \ge \rho_0$, $\rho_1 > 0$---answering in the negative a 2018 MathOverflow
+question of \texttt{user50806}. First, we prove quasi-monotonicity for cocompact groups on
+proper ball-homogeneous spaces and for every discrete subgroup $\Gamma \le \mathrm{Isom}(\R^n)$
+($n \ge 1$) with threshold $\rho_0 = 0$ and universal constant $C = 5^n$. Second, on smooth
+multi-warped Cartan--Hadamard manifolds $\R \times \R^{n - 1}$ with metric
+$du^2 + \sum_{i = 1}^{n - 1} e^{-2 w_i(u)}\, dv_i^2$ ($n \ge 2$), we prove a sharp
+$1/4$-pinching dichotomy for the horospherical lattice $\Gamma \cong \Z^{n - 1}$: when
+$w_i = \psi$ satisfies $0 < b \le \psi' \le a \le 2 b$, $F_{\Gamma, x}$ is eventually
+quasi-decreasing at every $x$, whereas for every $n \ge 2$ and $\kappa > 4$ there exists a
+$[-\kappa, -1]$-pinched Cartan--Hadamard $n$-manifold with discrete $\Gamma \cong \Z^{n - 1}$
+having $\liminf_{\rho \to \infty} F_{\Gamma, x}(\rho) = 0 < \limsup_{\rho \to \infty}
+F_{\Gamma, x}(\rho) < \infty$ at every $x$; an anisotropic variant gives pinched negatively
+curved counterexamples with $\Gamma \cong \Z$ in every dimension $n \ge 2$. Third, in real
+hyperbolic space $\Hyp^n$ ($K \equiv -1$, $n \ge 2$), pure-exponential and rank-$r$ parabolic
+subgroups are quasi-decreasing, while for every $\delta \in (0, (n - 1)/2]$ we construct a
+discrete infinitely generated free Schottky group $\Gamma \le \mathrm{Isom}(\Hyp^n)$ of exact
+critical exponent $\delta$ with unbounded multiplicative jumps over a fixed step
+$\Delta(x) > 0$ at every $x$. All theorems are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Problem statement and context}
+Let $(M, g)$ be a \emph{Cartan--Hadamard $n$-manifold} ($n \ge 1$), namely a complete,
+connected, simply connected smooth Riemannian $n$-manifold of nonpositive sectional curvature
+$K_M \le 0$ (\leandecl{IsCartan\allowbreak Hadamard\allowbreak Manifold}{153},
+\leandecl{HasNonpos\allowbreak Sectional\allowbreak Curvature}{115}), with induced Riemannian
+distance $d$, unique Riemannian volume measure $\mu$
+(\leandecl{IsRiemannian\allowbreak Volume}{162},
+\leandecl{isRiemannian\allowbreak Volume\_\allowbreak unique}{247}), and open-ball volume
+$V(x, \rho) := \mu(B(x, \rho))$ (\leandecl{ballVolume}{186}). For a discrete subgroup
+$\Gamma \le \mathrm{Isom}(M)$ acting properly discontinuously on $M$
+(\leandecl{IsDiscrete\allowbreak Isometry\allowbreak Subgroup}{172}), define the orbital
+counting function, volume-normalized orbital ratio, and critical exponent
+(\leandecl{orbitalCount}{180}, \leandecl{orbital\allowbreak VolumeRatio}{191},
+\leandecl{critical\allowbreak Exponent}{206}):
+\begin{gather*}
+  N_\Gamma(x, \rho) := \#\{\gamma \in \Gamma : d(x, \gamma x) \le \rho\}, \qquad
+  F_{\Gamma, x}(\rho) := \frac{N_\Gamma(x, \rho)}{V(x, \rho)}, \\
+  \delta(\Gamma) := \inf\Bigl\{s \ge 0 : \sum_{\gamma \in \Gamma} e^{-s\, d(x, \gamma x)} < \infty\Bigr\}.
+\end{gather*}
+A function $F : \R \to \R$ is \emph{asymptotically decreasing}
+(\leandecl{IsAsymptotically\allowbreak Decreasing}{202}) if there exist a nonincreasing
+$G : \R \to \R$, $\rho_0 \ge 0$, and $0 < c_1 \le c_2$ with
+$c_1 G(\rho) \le F(\rho) \le c_2 G(\rho)$ for all $\rho \ge \rho_0$, $\rho > 0$; the ratio
+$F_{\Gamma, x}$ is \emph{eventually quasi-decreasing}
+(\leandecl{IsOrbital\allowbreak Volume\allowbreak QuasiDecreasing}{196}) if there exist
+$\rho_0 \ge 0$ and $C > 0$ such that
+\begin{equation}\label{eq:qd}
+  F_{\Gamma, x}(\rho_2) \le C\, F_{\Gamma, x}(\rho_1)
+  \qquad \text{for all } \rho_2 \ge \rho_1 \ge \rho_0 \text{ with } \rho_1 > 0.
+\end{equation}
+Asymptotic decreasingness implies~\eqref{eq:qd} with $C = c_2/c_1$
+(\leandecl{isOrbitalVolume\allowbreak QuasiDecreasing\_\allowbreak of\_\allowbreak isAsymptotically\allowbreak Decreasing}{344}).
+
+On January~28, 2018, MathOverflow user \texttt{user50806}~\cite{use18} asked whether
+$F_{\Gamma, x}$ is always asymptotically decreasing, or at least eventually
+quasi-decreasing, in particular when $\Gamma$ is finitely generated. Classical cases support
+monotonicity: cocompact actions ($F_{\Gamma, x} \asymp 1$); discrete subgroups of
+$\mathrm{Isom}(\R^n)$ ($F_{\Gamma, x}(\rho) \asymp \rho^{k - n}$, $0 \le k \le n$);
+convex-cocompact~\cite{Coo93,Sul79} and geometrically finite~\cite{DOP00,Rob03} subgroups of
+$\mathrm{Isom}(\Hyp^n)$ ($F_{\Gamma, x}(\rho) \asymp e^{(\delta(\Gamma) - (n - 1))\rho}$,
+$\delta(\Gamma) \le n - 1$); finite Bowen--Margulis--Sullivan measure in pinched negative
+curvature~\cite{Rob02,Rob03} (see also~\cite{DPPS17,Pei11,PTV20} for infinite measure,
+convergent, and exotic Schottky groups); and upper-exponential finite-volume cusp covers as
+in~\cite{DPPS19} when a purely exponential orbital factor is convolved with a cusp profile.
+
+We show that quasi-monotonicity nevertheless fails in every dimension $n \ge 2$: both for
+finitely generated groups $\Gamma \cong \Z^{n - 1}$ and $\Gamma \cong \Z$ on strictly pinched
+negatively curved Cartan--Hadamard $n$-manifolds (with sharp pinching threshold $\kappa = 4$
+for horospherical lattices) and for countably infinitely generated discrete free Schottky
+groups in constant curvature $K \equiv -1$ realizing every $\delta \in (0, (n - 1)/2]$, and
+we pair these counterexamples with sharp positive theorems.
+
+\subsection{Main theorems}
+We say that $(M, d, \mu)$ has \emph{homogeneous balls}
+(\leandecl{HasHomogeneous\allowbreak Balls}{374}) if $0 < V(x, \rho) < \infty$ and
+$V(x, \rho) = V(y, \rho)$ for all $x, y \in M$ and $\rho > 0$.
+
+\begin{theorem}[Ball-homogeneous and flat Euclidean positive regimes]\label{thm:pos}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item Let $(M, d, \mu)$ be a proper metric measure space with homogeneous balls,
+  $\Gamma \le \mathrm{Isom}(M)$ discrete, $x \in M$, and $K > 0$ with
+  $V(x, \rho + 1/4) \le K\, V(x, \rho)$ for all $\rho \ge 1$. Then
+  $F_{\Gamma, x}(\rho) \le K\, N_\Gamma(x, 1)/V(x, 1/4)$ for all $\rho \ge 1$
+  \textup{(}\leandecl{homogeneous\_\allowbreak orbitalVolume\_\allowbreak bddAbove}{520}\textup{)};
+  if $\Gamma$ is cocompact
+  \textup{(}\leandecl{IsCocompact\allowbreak Isometry\allowbreak Subgroup}{176}\textup{)},
+  then $F_{\Gamma, x}$ is eventually quasi-decreasing
+  \textup{(}\leandecl{cocompact\_\allowbreak orbitalVolume\_\allowbreak quasiDecreasing}{540}\textup{)}.
+\item Flat space $\R^n$ is a Cartan--Hadamard $n$-manifold of constant curvature~$0$
+  \textup{(}\leandecl{euclidean\_\allowbreak isCartanHadamard\allowbreak Manifold}{675}\textup{)},
+  and for every $n \ge 1$, every discrete $\Gamma \le \mathrm{Isom}(\R^n)$, every $x \in \R^n$,
+  and all $0 < \rho_1 \le \rho_2$, one has
+  $F_{\Gamma, x}(\rho_2) \le 5^n\, F_{\Gamma, x}(\rho_1)$ with threshold $\rho_0 = 0$
+  \textup{(}\leandecl{euclidean\_\allowbreak orbitalVolume\_\allowbreak quasiDecreasing}{788}\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+For $m \ge 1$ ($n = m + 1 \ge 2$) and $W = (w_1, \dots, w_m) \in C^\infty(\R)^m$
+(\leandecl{WarpingData}{832}), equip $M_W = \R \times \R^m$ (\leandecl{WarpedSpace}{843}) with
+the Bishop--O'Neill~\cite{BO69} multi-warped metric
+$g_W = du^2 + \sum_{i = 1}^m e^{-2 w_i(u)}\, dv_i^2$
+(\leandecl{warped\allowbreak Riemannian\allowbreak Metric}{1054}), Riemannian volume $\mu_W$
+(\leandecl{warpedVolume}{2370}), horospherical translations $\tau_z(u, v) = (u, v + z)$
+(\leandecl{horoTranslate}{2995}), horospherical lattice
+$\Gamma_{\mathrm{lat}}(W) = \{\tau_z : z \in \Z^m\} \cong \Z^m$
+(\leandecl{warped\allowbreak Lattice\allowbreak Subgroup}{3050},
+\leandecl{warpedLattice\allowbreak SubgroupEquiv}{3067}), and cyclic subgroup
+$\Gamma_{\mathrm{cyc}}(W) = \{\tau_{k e_1} : k \in \Z\} \cong \Z$
+(\leandecl{warped\allowbreak CyclicSubgroup}{3123}). Write $M_\psi$ when
+$w_1 = \dots = w_m = \psi$ (\leandecl{isotropic\allowbreak Warping}{3735}).
+
+\begin{theorem}[Sharp $1/4$-pinching dichotomy for horospherical lattices]\label{thm:pinch}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item If $m \ge 1$ and $\psi \in C^\infty(\R)$ satisfies $0 < b \le \psi'(u) \le a \le 2 b$
+  for all $u \in \R$, then $F_{\Gamma_{\mathrm{lat}}, x}$ on $M_\psi$ is eventually
+  quasi-decreasing at every $x \in M_\psi$, formalized in
+  \leandecl{orbitalVolume\_\allowbreak quasiDecreasing\_\allowbreak of\_\allowbreak quarterPinched}{3740}.
+\item For every $n \ge 2$ and every $\kappa > 4$, there exist a Cartan--Hadamard $n$-manifold
+  $(M, g)$ with sectional curvatures pinched in $[-\kappa, -1]$
+  \textup{(}\leandecl{HasPinched\allowbreak Sectional\allowbreak Curvature}{126}\textup{)} and
+  a finitely generated discrete subgroup $\Gamma \le \mathrm{Isom}(M)$ isomorphic to
+  $\Z^{n - 1}$ such that, for every $x \in M$,
+  \[
+    \liminf_{\rho \to \infty} F_{\Gamma, x}(\rho) = 0
+    < \limsup_{\rho \to \infty} F_{\Gamma, x}(\rho) < \infty,
+  \]
+  so $F_{\Gamma, x}$ is neither eventually quasi-decreasing nor asymptotically decreasing,
+  proved in
+  \leandecl{super\allowbreak Quarter\allowbreak Pinched\_\allowbreak fg\_\allowbreak counter\allowbreak example}{4927}.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Parabolic $1/2$-pinching]\label{rem:dpps}
+The threshold $a = 2 b$ ($\kappa = 4$) in Theorem~\ref{thm:pinch} matches the parabolic
+$1/2$-pinching condition $\delta^+(P) \le 2 \delta^-(P)$ of Dal'Bo, Peigne, Picaud, and
+Sambusetti~\cite{DPPS09,DPPS19}, identifying strict $1/4$-pinching as the exact boundary
+between universal quasi-monotonicity and recurrent order-$1$ resurgence of $F_{\Gamma, x}$
+for a single horospherical lattice.
+\end{remark}
+
+\begin{theorem}[Infinite cyclic counterexamples and refutation of~\cite{use18}]\label{thm:cyc}
+For every integer $n \ge 2$, there exist $\kappa > 1$, a Cartan--Hadamard $n$-manifold
+$(M, g)$ with sectional curvatures pinched in $[-\kappa, -1]$, and a discrete infinite cyclic
+subgroup $\Gamma \le \mathrm{Isom}(M)$ ($\Gamma \cong \Z$, hence finitely generated) such
+that $F_{\Gamma, x}$ is neither eventually quasi-decreasing nor asymptotically decreasing at
+any $x \in M$
+\textup{(}\leandecl{cyclic\_\allowbreak pinched\allowbreak Hadamard\_\allowbreak counterexample}{5386}\textup{)}.
+In particular, MathOverflow question~291593 has a negative answer
+\textup{(}\leandecl{mathoverflow\_\allowbreak 291593}{5483}\textup{)}.
+\end{theorem}
+
+Because every Cartan--Hadamard $1$-manifold is isometric to $\R$ and obeys
+Theorem~\ref{thm:pos}(2), the dimension bound $n \ge 2$ in Theorems~\ref{thm:pinch}
+and~\ref{thm:cyc} is sharp. Finally, we settle constant curvature $K \equiv -1$ on real
+hyperbolic space $\Hyp^n$ ($n = m + 1 \ge 2$; \leandecl{Hyperbolic\allowbreak Space}{5510},
+\leandecl{hyperbolic\allowbreak Volume}{5513}).
+
+\begin{theorem}[Real hyperbolic space $\Hyp^n$, $K \equiv -1$, $n = m + 1 \ge 2$]\label{thm:hyp}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item If $\Gamma \le \mathrm{Isom}(\Hyp^n)$ is discrete and
+  $c_1 e^{\delta \rho} \le N_\Gamma(x, \rho) \le c_2 e^{\delta \rho}$ for $\rho \ge \rho_0$
+  ($c_1, c_2 > 0$), then $\delta \le n - 1$ and $F_{\Gamma, x}$ is eventually
+  quasi-decreasing
+  \textup{(}\leandecl{hyperbolic\_\allowbreak pureExponential\_\allowbreak quasiDecreasing}{6345}\textup{)}.
+  Moreover, for every $1 \le r \le n - 1$, the discrete rank-$r$ parabolic subgroup
+  $\Gamma_r \cong \Z^r$ in $\mathrm{Isom}(\Hyp^n)$ is finitely generated with eventually
+  quasi-decreasing ratio at every $x \in \Hyp^n$
+  \textup{(}\leandecl{hyperbolic\_\allowbreak parabolic\_\allowbreak quasiDecreasing}{6438}\textup{)}.
+\item For every $n = m + 1 \ge 2$ and every $\delta \in (0, (n - 1)/2]$, there exists a
+  discrete subgroup $\Gamma \le \mathrm{Isom}(\Hyp^n)$, freely generated by a countably
+  infinite set $\mathcal{I}$ ($\Gamma \cong F_{\mathcal{I}}$), such that for every
+  $x \in \Hyp^n$ one has $\delta(\Gamma) = \delta$ and a step $\Delta = \Delta(x) > 0$ with
+  the property that for all $R \in \R$ and $C > 0$ there exists $\rho \ge R$ satisfying
+  $F_{\Gamma, x}(\rho + \Delta) > C\, F_{\Gamma, x}(\rho)$; hence $F_{\Gamma, x}$ is neither
+  eventually quasi-decreasing nor asymptotically decreasing
+  \textup{(}\leandecl{hyperbolic\_\allowbreak schottky\_\allowbreak counterexample}{7799}\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\section{Homogeneous and Euclidean Positive Theorems}\label{sec:hom}
+
+On any proper metric space $(M, d)$, proper discontinuity of $\Gamma \le \mathrm{Isom}(M)$ is
+equivalent to finiteness of $\{\gamma \in \Gamma : d(x, \gamma x) \le \rho\}$ for all
+$x \in M$ and $\rho \in \R$
+(\leandecl{isDiscrete\allowbreak IsometrySubgroup\_\allowbreak iff\_\allowbreak orbital\_\allowbreak finite}{297}),
+since $K = \{x\}$, $L = \overline{B}(x, \rho)$ are compact and conversely compact $K, L$ lie
+in closed balls around $x$; also $N_\Gamma(x, \rho) \ge 1$ for $\rho \ge 0$
+(\leandecl{orbitalCount\_\allowbreak pos}{323}) and
+$N_\Gamma(x, \rho) \le N_\Gamma(y, \rho + 2 d(x, y))$.
+
+\begin{lemma}[Homogeneous covering bound;
+  \leandecl{homogeneous\_\allowbreak orbital\allowbreak Count\_\allowbreak covering}{430}]\label{lem:cov}
+If $(M, d, \mu)$ is proper with homogeneous balls and $\Gamma \le \mathrm{Isom}(M)$ is
+discrete, then for every $x \in M$, $R \ge 0$, and $r > 0$,
+\[
+  N_\Gamma(x, R) \cdot V(x, r) \le N_\Gamma(x, 2 r) \cdot V(x, R + r).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $S = \{\gamma \in \Gamma : d(x, \gamma x) \le R\}$ ($\# S = N_\Gamma(x, R)$) and pick a
+maximal-cardinality $2 r$-separated subset $I \subseteq \{\gamma x : \gamma \in S\}$. The
+balls $\{B(p, r)\}_{p \in I}$ are pairwise disjoint inside $B(x, R + r)$, so additivity and
+ball homogeneity give $(\# I)\, V(x, r) \le V(x, R + r)$. By maximality, $S$ is covered by
+$S_p = \{\gamma \in S : d(p, \gamma x) \le 2 r\}$ ($p \in I$); picking $\gamma_p x = p$, the
+map $\gamma \mapsto \gamma_p^{-1} \gamma$ injects $S_p$ into
+$\{\eta \in \Gamma : d(x, \eta x) \le 2 r\}$, so $\# S_p \le N_\Gamma(x, 2 r)$ and
+$N_\Gamma(x, R) \le (\# I)\, N_\Gamma(x, 2 r)$. Multiplying by $V(x, r) > 0$ concludes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pos}]
+(1) For $\rho \ge 1$, applying Lemma~\ref{lem:cov} at $R = \rho$, $r = 1/4$ with monotonicity
+$N_\Gamma(x, 1/2) \le N_\Gamma(x, 1)$ (\leandecl{orbitalCount\_\allowbreak mono}{327}), and
+$V(x, \rho + 1/4) \le K\, V(x, \rho)$ yield
+$F_{\Gamma, x}(\rho) \le B := K\, N_\Gamma(x, 1)/V(x, 1/4) > 0$. If $\Gamma$ is cocompact,
+there exists $D > 0$ such that every $y \in M$ satisfies $d(\gamma x, y) < D$ for some
+$\gamma \in \Gamma$. Pick $k \in \N$ with $k \ge 4 D$, put $K_* = \max(K, 1)$, and let
+$\rho \ge \rho_0 := D + 1$ ($r = \rho - D \ge 1$). Iterating additive doubling and covering
+$B(x, r)$ by $\{B(\gamma x, D) : d(x, \gamma x) \le \rho\}$ yields
+$V(x, \rho) \le V(x, r + k/4) \le K_*^k V(x, r) \le K_*^k N_\Gamma(x, \rho) V(x, D)$, hence
+$F_{\Gamma, x}(\rho) \ge c_1 := (K_*^k V(x, D))^{-1} > 0$ and
+$F_{\Gamma, x}(\rho_2) \le (B/c_1)\, F_{\Gamma, x}(\rho_1)$ for all
+$\rho_2 \ge \rho_1 \ge \rho_0$.
+
+(2) Standard $\R^n$ with its flat coordinate connection and Lebesgue measure $\mu_n$ is
+Cartan--Hadamard of constant curvature~$0$
+(\leandecl{HasConstant\allowbreak Sectional\allowbreak Curvature}{140}) and satisfies
+$V(x, s) = \omega_n s^n$ ($\omega_n = V(0, 1) > 0$) for all $s > 0$. For $0 < \rho_1 \le \rho_2$,
+applying Lemma~\ref{lem:cov} with $R = \rho_2$ and $r = \rho_1/4$ (or $r = \rho_1/2$, which
+even gives $3^n \le 5^n$) gives
+$F_{\Gamma, x}(\rho_2) \le (4 + \rho_1/\rho_2)^n F_{\Gamma, x}(\rho_1)
+\le 5^n F_{\Gamma, x}(\rho_1)$, without invoking Bieberbach's theorem.
+\end{proof}
+
+\section{Geometry and Analysis of Multi-Warped Cartan--Hadamard Manifolds}\label{sec:warped}
+
+\subsection{Levi-Civita connection, sectional curvature, and volume}
+For $m \ge 0$ and $W = (w_1, \dots, w_m) \in C^\infty(\R)^m$, write coordinates on
+$M_W = \R^{m + 1}$ as $p = (p_0, p_1, \dots, p_m) = (u, v)$ and set
+$g_W|_p(\xi, \eta) = \xi_0 \eta_0 + \sum_{i = 1}^m e^{-2 w_i(u)} \xi_i \eta_i$, with
+Riemannian path-length distance $d_W$.
+
+\begin{proposition}[Cartan--Hadamard geometry of $M_W$]\label{prop:warped}
+Let $W = (w_1, \dots, w_m) \in C^\infty(\R)^m$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item $(M_W, d_W)$ is proper (hence complete), connected, and simply connected, with
+  $|q_0 - p_0| \le d_W(p, q)$ for all $p, q \in M_W$.
+\item Defining $\Gamma_u(\xi, \eta)_0 := \sum_{i = 1}^m w_i'(u) e^{-2 w_i(u)} \xi_i \eta_i$
+  and $\Gamma_u(\xi, \eta)_i := -w_i'(u)(\xi_0 \eta_i + \xi_i \eta_0)$ ($1 \le i \le m$),
+  $(\nabla_X Y)(p) := DY(p)[X(p)] + \Gamma_{p_0}(X(p), Y(p))$
+  \textup{(}\leandecl{warped\allowbreak Covariant\allowbreak Derivative}{1614}\textup{)} is
+  metric-compatible and torsion-free
+  \textup{(}\leandecl{IsLeviCivita\allowbreak Connection}{97},
+  \leandecl{warpedCovariant\allowbreak Derivative\_\allowbreak isLeviCivita}{1685}\textup{)}.
+\item For $R(X, Y) Z := \nabla_X \nabla_Y Z - \nabla_Y \nabla_X Z - \nabla_{[X, Y]} Z$
+  \textup{(}\leandecl{riemann\allowbreak Curvature}{89}\textup{)} and smooth vector fields
+  $X, Y$ \textup{(}\leandecl{IsSmooth\allowbreak VectorField}{82}\textup{)} with
+  $X(p) = \xi$, $Y(p) = \eta$ at $p = (u, v)$, one has
+  \textup{(}\leandecl{warped\_\allowbreak sectional\allowbreak Curvature\_\allowbreak eq}{1822}\textup{)}
+  \begin{align*}
+    g_W\bigl(R(X, Y) Y, X\bigr)_p
+    &= \sum_{i = 1}^m \bigl(w_i''(u) - w_i'(u)^2\bigr) e^{-2 w_i(u)}
+       (\xi_0 \eta_i - \xi_i \eta_0)^2 \\
+    &\quad - \sum_{1 \le i < j \le m} w_i'(u) w_j'(u) e^{-2 w_i(u) - 2 w_j(u)}
+       (\xi_i \eta_j - \xi_j \eta_i)^2,
+  \end{align*}
+  while $\|X \wedge Y\|_{g_W, p}^2 := g_W(\xi, \xi) g_W(\eta, \eta) - g_W(\xi, \eta)^2$
+  \textup{(}\leandecl{planeAreaSq}{110}\textup{)} equals the corresponding unweighted sum of
+  $e^{-2 w_i}(\xi_0 \eta_i - \xi_i \eta_0)^2$ and
+  $e^{-2 w_i - 2 w_j}(\xi_i \eta_j - \xi_j \eta_i)^2$. Thus
+  $w_i'' - w_i'^2 \in [k_1, k_2]$ and $-w_i' w_j' \in [k_1, k_2]$ ($i < j$) yield curvature
+  pinching in $[k_1, k_2]$
+  \textup{(}\leandecl{warped\_\allowbreak hasPinched\allowbreak Sectional\allowbreak Curvature}{2281}\textup{)},
+  and Cartan--Hadamard structure when $k_2 \le 0$
+  \textup{(}\leandecl{warped\_\allowbreak isCartanHadamard\allowbreak Manifold}{2344}\textup{)}.
+\item The measure $d\mu_W(u, v) = \exp(-\sum_{i = 1}^m w_i(u))\, du\, dv$ is the Riemannian
+  volume of $(M_W, g_W)$
+  \textup{(}\leandecl{warpedVolume\_\allowbreak isRiemannian\allowbreak Volume}{2376}\textup{)}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Integrating $|\dot\gamma_0| \le \|\dot\gamma\|_{g_W}$ gives $|q_0 - p_0| \le d_W(p, q)$;
+any path from $p$ of length $\le R$ stays in $\{|s_0| \le |p_0| + R\}$, where $e^{-2 w_i}$ is
+uniformly bounded below, so closed $d_W$-balls are Euclidean-bounded and compact, $d_W$
+induces the Euclidean topology, and $\R^{m + 1}$ is connected and simply connected.
+(2) Symmetry of $\Gamma_u$ gives zero torsion, and differentiating $g_W(Y, Z)$ reduces metric
+compatibility to $-2 \xi_0 \sum_i w_i' e^{-2 w_i} \eta_i \zeta_i
+= g_W(\Gamma_u(\xi, \eta), \zeta) + g_W(\eta, \Gamma_u(\xi, \zeta))$, an immediate algebraic
+identity (cf.~\cite{BO69}).
+(3) By Schwarz's theorem and $DY[X] - DX[Y] = [X, Y]$,
+$R(X, Y) Y|_p = \xi_0 (\partial_u \Gamma_u)(\eta, \eta) - \eta_0 (\partial_u \Gamma_u)(\xi, \eta)
++ \Gamma_u(\xi, \Gamma_u(\eta, \eta)) - \Gamma_u(\eta, \Gamma_u(\xi, \eta))$. Expanding the
+$0$-th and $i$-th components and pairing $(i, j)$ with $(j, i)$ yields the curvature identity,
+Lagrange's identity yields $\|X \wedge Y\|_{g_W, p}^2$, and nonnegativity of each squared
+$2 \times 2$ minor yields the pinching bound.
+(4) The metric matrix $\mathrm{diag}(1, e^{-2 w_1(u)}, \dots, e^{-2 w_m(u)})$ has square-root
+determinant $\exp(-\sum_{i = 1}^m w_i(u))$.
+\end{proof}
+
+\subsection{Horospherical bridge, zero-loss layer bound, and volume estimates}
+\begin{lemma}[Bridge and zero-loss Busemann layer bounds]\label{lem:layer}
+Let $W = (w_1, \dots, w_m) \in C^\infty(\R)^m$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item For all $p, q \in M_W$ and $U \ge \max(p_0, q_0)$,
+  $d_W(p, q) \le (2 U - p_0 - q_0) + \bigl(\sum_{i = 1}^m e^{-2 w_i(U)} (q_i - p_i)^2\bigr)^{1/2}$
+  \textup{(}\leandecl{wBridge}{2513}\textup{)}.
+\item If $b > 0$ and $w_i'(u) \ge b$ on $\R$ for all $1 \le i \le m$, set
+  $\Lambda(b) := (2/b + 2)/(1 - e^{-b}) + 2/(1 - e^{-b})^2 > 0$
+  \textup{(}\leandecl{layerConst}{2536}\textup{)}. Then for all $p, q \in M_W$ and
+  $1 \le i \le m$ \textup{(}\leandecl{wCoord\_\allowbreak le}{2618}\textup{)},
+  \[
+    |q_i - p_i| \le \Lambda(b)\, \exp\Bigl(w_i\Bigl(\frac{d_W(p, q) + p_0 + q_0}{2}\Bigr)\Bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Concatenate the vertical segment from $(p_0, p')$ to $(U, p')$ of length $U - p_0$, the
+horizontal segment to $(U, q')$ of length $(\sum_i e^{-2 w_i(U)} (q_i - p_i)^2)^{1/2}$, and
+the vertical segment to $(q_0, q')$ of length $U - q_0$.
+
+(2) Take a smooth path $\gamma : [0, 1] \to M_W$ from $p$ to $q$ of $g_W$-length
+$L = \int_0^1 \sigma(t)\, dt < \rho$ ($\rho > d_W(p, q)$), and set $A = (\rho + p_0 + q_0)/2$
+and $s(t) = \int_0^t \sigma(\tau)\, d\tau$. From $\gamma_0(t) - p_0 \le s(t)$ and
+$\gamma_0(t) - q_0 \le L - s(t)$ we obtain $\gamma_0(t) \le A - |s(t) - \tau_0|$ with
+$\tau_0 = (L + q_0 - p_0)/2$, and decomposing $[0, 1]$ into integer height layers
+$E_k = \{t : A - (k + 1) < \gamma_0(t) \le A - k\}$ ($k \ge 0$) gives $w_i(\gamma_0(t)) \le
+w_i(A) - b k$ on $E_k$ while $\int_{E_k} \sigma(t)\, dt \le 2 k + 2$ (as any visit to $E_k$
+forces $2 A - 2(k + 1) < p_0 + q_0 + L$, confining $s(t)$ to an interval of length at most
+$2 k + 2$). Summing $\sum_{k = 0}^\infty (2 k + 2) e^{-b k}
+= 2/(1 - e^{-b}) + 2 e^{-b}/(1 - e^{-b})^2 \le \Lambda(b)$
+(\leandecl{geom\_\allowbreak ag}{2554}) and letting $\rho \downarrow d_W(p, q)$ proves~(2).
+\end{proof}
+
+\begin{proposition}[Orbital and ball-volume bounds]\label{prop:bds}
+Let $m \ge 1$ and $W = (w_1, \dots, w_m) \in C^\infty(\R)^m$ satisfy $0 < b \le w_i'(u) \le a$ on
+$\R$, and $x = (u_0, v_0) \in M_W$. Set $c_V = (2 e^{-a}/\sqrt{m})^m$ and
+$C_V = (2 \Lambda(b))^m$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item For $\rho \ge 2$,
+  $(e^{-a/2}/\sqrt{m})^m \exp(\sum_{i = 1}^m w_i(u_0 + \rho/2))
+  \le N_{\Gamma_{\mathrm{lat}}(W)}(x, \rho)
+  \le \prod_{i = 1}^m (2 \Lambda(b) e^{w_i(u_0 + \rho/2)} + 1)$, and
+  $e^{-a/2} e^{w_1(u_0 + \rho/2)} \le N_{\Gamma_{\mathrm{cyc}}(W)}(x, \rho)
+  \le 2 \Lambda(b) e^{w_1(u_0 + \rho/2)} + 1$
+  \textup{(}\leandecl{wCyc\_\allowbreak bds}{3316}\textup{)}.
+\item Writing $\mathcal{K}_W(\rho, u) := \exp(\sum_{i = 1}^m (w_i((\rho + u_0 + u)/2) - w_i(u)))$,
+  for every $\rho > 2$ \textup{(}\leandecl{wBall\_\allowbreak bds}{3600}\textup{)},
+  \[
+    c_V \int_{u_0 - \rho + 2}^{u_0 + \rho - 2} \mathcal{K}_W(\rho, u)\, du
+    \le V_W(x, \rho)
+    \le C_V \int_{u_0 - \rho}^{u_0 + \rho} \mathcal{K}_W(\rho, u)\, du.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Using $\max(1, B) \le \#\{z \in \Z : |z| \le B\} = 2\lfloor B\rfloor + 1 \le 2 B + 1$ for
+$B \ge 0$ (\leandecl{int\_\allowbreak abs\_\allowbreak le\_\allowbreak card\_\allowbreak bounds}{3154}),
+part~(1) follows from Lemma~\ref{lem:layer}(1) at $U = u_0 + (\rho - 1)/2$ with
+$|z_i| \le e^{w_i(U)}/\sqrt{m}$ (and $w_i(U) \ge w_i(u_0 + \rho/2) - a/2$), and from
+Lemma~\ref{lem:layer}(2) for the upper bound; the cyclic case sets $z = k e_1$ with
+$|k| \le e^{w_1(U)}$. For~(2), Tonelli's theorem computes $\mu_W$ on fibered boxes
+$\{u \in [u_-, u_+],\, |v_i - v_{0, i}| \le L_i(u)\}$
+(\leandecl{wVol\_\allowbreak box}{3414}): inscribing $L_i^-(u) = e^{w_i(U(u))}/\sqrt{m}$ with
+$U(u) = (\rho + u_0 + u)/2 - 1$ over $[u_0 - \rho + 2, u_0 + \rho - 2]$ via
+Lemma~\ref{lem:layer}(1) and circumscribing $L_i^+(u) = \Lambda(b) e^{w_i((\rho + u_0 + u)/2)}$
+over $[u_0 - \rho, u_0 + \rho]$ via Lemma~\ref{lem:layer}(2) yields both inequalities.
+\end{proof}
+
+\section{The Sharp Quarter-Pinching Dichotomy and Cyclic Counterexamples}\label{sec:pinch}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pinch}(1)]
+Fix $x = (u_0, v_0) \in M_\psi$ and choose
+$\rho_0 = \max\bigl(6, 2(\max(-\psi(0), 0)/b + \max(-u_0, 0) + 1)\bigr)$, so
+$\psi(u_0 + \rho/2) \ge 0$ for $\rho \ge \rho_0$. Put $c_N = (e^{-a/2}/\sqrt{m})^m$,
+$C_N = (2\Lambda(b) + 1)^m$, and $K_{\mathrm{bd}} = 1 + 4 e^{5 m a}$. For
+$\rho_2 \ge \rho_1 \ge \rho_0$ and $\Delta = \rho_2 - \rho_1 \ge 0$,
+Proposition~\ref{prop:bds}(1) and $\psi' \le a$ yield
+$N_{\Gamma_{\mathrm{lat}}}(x, \rho_2) \le (C_N/c_N) e^{m a \Delta/2}
+N_{\Gamma_{\mathrm{lat}}}(x, \rho_1)$. Since $|\psi(p) - \psi(q)| \le a |p - q|$, comparing
+each end interval of length~$2$ to an adjacent unit subinterval of
+$[u_0 - \rho_1 + 2, u_0 + \rho_1 - 2]$ gives
+$\int_{u_0 - \rho_1}^{u_0 + \rho_1} \mathcal{K}(\rho_1, u)\, du
+\le K_{\mathrm{bd}} \int_{u_0 - \rho_1 + 2}^{u_0 + \rho_1 - 2} \mathcal{K}(\rho_1, s)\, ds$.
+Under $u = s - \Delta$, the apex $(\rho_2 + u_0 + u)/2 = (\rho_1 + u_0 + s)/2$ is preserved
+while $-\psi(s - \Delta) \ge -\psi(s) + b \Delta$, so Proposition~\ref{prop:bds}(2) yields
+$e^{m b \Delta} V_\psi(x, \rho_1) \le (C_V K_{\mathrm{bd}}/c_V) V_\psi(x, \rho_2)$. Since
+$a \le 2 b$, we have $e^{m a \Delta/2} \le e^{m b \Delta}$, hence~\eqref{eq:qd} with
+$C = C_N C_V K_{\mathrm{bd}}/(c_N c_V)$.
+\end{proof}
+
+To construct the multi-scale counterexamples (\leandecl{MSParams}{4020}), fix a smooth
+transition $\theta \in C^\infty(\R)$ with $\theta = 0$ on $(-\infty, 0]$, $\theta = 1$ on
+$[1, \infty)$, and $0 \le \theta' \le M_\theta$ ($M_\theta \ge 1$;
+\leandecl{smooth\allowbreak Transition\_\allowbreak deriv\_\allowbreak bounds}{4017}). Given
+$a > 1$, $L > 0$, and $\eta \in (0, 1/2]$, set $T = (a - 1) M_\theta/\eta > 0$,
+$c_0 = (1 - \eta)^{-1/2} \ge 1$, $R_0 = \max(100, 20 T)$,
+$R_{k + 1} = 20 a ((1 + L) R_k + 2 T)$, and nodes $x_{0, k} = R_k$, $x_{1, k} = R_k + T$,
+$x_{2, k} = (1 + L) R_k + T$, $x_{3, k} = (1 + L) R_k + 2 T$. With pairwise disjoint bumps
+$\beta_k(u) = \theta((u - x_{0, k})/T)\,\theta((x_{3, k} - u)/T)$
+(\leandecl{bump\_\allowbreak bounds}{4113}), define
+\[
+  \Phi(u) := 1 + (a - 1) \sum_{k = 0}^\infty \beta_k(u), \qquad
+  \Psi(u) := \int_0^u \Phi(t)\, dt, \qquad
+  \psi(u) := c_0 \Psi(u).
+\]
+
+\begin{lemma}[Pinching and three-case peak kernel bound]\label{lem:ms}
+For all $a > 1$, $L > 0$, and $\eta \in (0, 1/2]$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item $\psi \in C^\infty(\R)$ satisfies $c_0 \le \psi' \le c_0 a$, $|\psi''| \le c_0 \eta$,
+  and $\psi'' - \psi'^2,\, -\psi'^2,\, -c_0 \psi' \in [-\kappa_P, -1]$ on $\R$ with
+  $\kappa_P := (a^2 + \eta)/(1 - \eta)$
+  \textup{(}\leandecl{Phi\_\allowbreak bounds}{4284},
+  \leandecl{psi\_\allowbreak contDiff}{4310},
+  \leandecl{psi\_\allowbreak rc}{4318}\textup{)}, plus $\Psi(u) = u$ for $u \le 0$ and
+  $\Psi(x_{0, k}) \le \frac{17}{16} x_{0, k}$ for all $k \ge 0$
+  \textup{(}\leandecl{Psi\_\allowbreak x0\_\allowbreak le}{4378}\textup{)}.
+\item For every $k \ge 0$ and $u \le x_{0, k + 1}$, the shifted exponent
+  $H_k(u) := \Psi(x_{2, k} + u/2) - \Psi(x_{2, k}) - \Psi(u)$ obeys
+  $H_k(u) \le (a - 1) T - u/2$ on $[0, x_{0, k + 1}]$,
+  $H_k(u) = (a/2 - 1) u$ on $[-2 L R_k, 0]$, and
+  $H_k(u) \le -(a - 1) L R_k - u/2$ on $(-\infty, -2 L R_k]$
+  \textup{(}\leandecl{Psi\_\allowbreak pk}{4412}\textup{)}. When $a > 2$ and $L = 4/(a - 2)$,
+  $H_k(u) \le (a - 1) T - c_{\mathrm{dec}} |u|$ on $[-2(1 + L) R_k, 2(1 + L) R_k]$ with
+  $c_{\mathrm{dec}} = \min\bigl((1 + L)^{-1}, (a - 2)/2, 1/2\bigr) > 0$, so
+  $\int_A^B e^{m c_0 H_k(u)}\, du \le 2 e^{m c_0 (a - 1) T}/(m c_0 c_{\mathrm{dec}})$ on every
+  subinterval \textup{(}\leandecl{sQP\_\allowbreak pk}{4506}\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Local finiteness of the bump supports gives $\psi \in C^\infty(\R)$,
+$1 \le \Phi \le a$, and $|\Phi'| \le (a - 1) M_\theta/T = \eta$; since $1 \le c_0 \le c_0^2
+= (1 - \eta)^{-1}$, we get $\psi'' - \psi'^2 \le c_0^2(\eta - 1) = -1$ and
+$\psi'' - \psi'^2 \ge -c_0^2(a^2 + \eta) = -\kappa_P$, and similarly for $-\psi'^2$ and
+$-c_0 \psi'$. Moreover $\Psi(x_{0, k + 1}) \le x_{0, k + 1} + a x_{3, k}
+= \frac{21}{20} x_{0, k + 1} < \frac{17}{16} x_{0, k + 1}$.
+(2) On $[0, x_{0, k + 1}]$, $\Phi \le a$ on $[x_{2, k}, x_{3, k}]$ and $\Phi = 1$ on
+$[x_{3, k}, x_{0, k + 1}]$ give $\Psi(x_{2, k} + u/2) - \Psi(x_{2, k}) \le u/2 + (a - 1) T$,
+while $\Psi(u) \ge u$. On $[-2 L R_k, 0]$, $x_{2, k} + u/2 \in [x_{1, k}, x_{2, k}]$ where
+$\Phi \equiv a$ and $\Psi(u) = u$. For $u \le -2 L R_k$, crossing $[x_{1, k}, x_{2, k}]$ drops
+$\Psi$ by $a L R_k$ and crossing $[x_{2, k} + u/2, x_{1, k}]$ drops $\Psi$ by at least
+$-L R_k - u/2$. When $L = 4/(a - 2)$ and $-2(1 + L) R_k \le u \le -2 L R_k$,
+$-(a - 1) L R_k + |u|/2 \le -(L + 4) R_k + (1 + L) R_k = -3 R_k \le -|u|/(1 + L)$; integrating
+$e^{-m c_0 c_{\mathrm{dec}} |u|}$ completes~(2).
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:pinch}(2) and~\ref{thm:cyc}]
+For Theorem~\ref{thm:pinch}(2), put $m = n - 1 \ge 1$, $a = \sqrt{(\kappa + 4)/2} > 2$,
+$\eta = \min(1/2, (\kappa - a^2)/(\kappa + 1)) \in (0, 1/2]$ (so $\kappa_P \le \kappa$), and
+$L = 4/(a - 2)$. By Proposition~\ref{prop:warped} and Lemma~\ref{lem:ms}(1), $M_\psi$ is a
+$[-\kappa, -1]$-pinched Cartan--Hadamard $n$-manifold with discrete finitely generated
+$\Gamma = \Gamma_{\mathrm{lat}} \cong \Z^{n - 1}$. Fix $x = (u_0, v_0)$. Integrating
+$\mathcal{K}(\rho, u)$ over $[u_0, u_0 + 1]$ in Proposition~\ref{prop:bds}(2) bounds
+$V_\psi(x, \rho)$ below by $c e^{m \psi(u_0 + \rho/2)}$ for $\rho \ge \max(6, 2(|u_0| + 1))$,
+so $\limsup_{\rho \to \infty} F_{\Gamma, x}(\rho) < \infty$. At valley radii
+$\rho_{1, k} = 2(R_k - u_0)$, $\Psi(R_k) \le \frac{17}{16} R_k$ while
+$\Psi((\rho_{1, k} + u_0 + u)/2) - \Psi(u) \ge \frac{29}{20} R_k - 1$ on $[-R_k, -R_k + 1]$
+for large $k$, giving $F_{\Gamma, x}(\rho_{1, k}) \le C_{\mathrm{val}} e^{-(3/10) m c_0 R_k}
+\to 0$ (as $\frac{29}{20} - \frac{17}{16} = \frac{31}{80} > \frac{3}{10}$). At peak radii
+$\rho_{2, k} = 2(x_{2, k} - u_0)$, Proposition~\ref{prop:bds} and Lemma~\ref{lem:ms}(2) give
+$N_\Gamma(x, \rho_{2, k}) \ge c_N e^{m \psi(x_{2, k})}$ and
+$V_\psi(x, \rho_{2, k}) \le C_{\mathrm{pk}} e^{m \psi(x_{2, k})}$, so
+$F_{\Gamma, x}(\rho_{2, k}) \ge c_{\mathrm{peak}} > 0$ uniformly in $k$, ruling out~\eqref{eq:qd}.
+
+For Theorem~\ref{thm:cyc}, put $m = n - 1 \ge 1$, $a = 2 m + 5$, $L = 1$, $\eta = 1/2$
+($c_0 = \sqrt{2}$, $\kappa = 2 a^2 + 1$), and define anisotropic warping $w_1 = c_0 \Psi$ and
+$w_i(u) = c_0 u$ for $2 \le i \le m$, with $\Gamma = \Gamma_{\mathrm{cyc}}(W) \cong \Z$. By
+Proposition~\ref{prop:warped}(3) and Lemma~\ref{lem:ms}(1), $M_W$ is Cartan--Hadamard with
+sectional curvatures in $[-\kappa, -1]$. At $\rho_{1, k} = 2(R_k - u_0)$, restricting the
+volume integral to $[u_0 - \rho_{1, k} + 2, u_0 - \rho_{1, k} + 3]$ gives
+$V_W(x, \rho_{1, k}) \ge c_1 e^{2 m c_0 R_k}$ against
+$N_\Gamma(x, \rho_{1, k}) \le C_1 e^{(17/16) c_0 R_k}$, so
+$F_{\Gamma, x}(\rho_{1, k}) \le C_v \exp(-c_0(\frac{3}{10} + 2(m - 1)) R_k)$. At
+$\rho_{2, k} = 2(x_{2, k} - u_0)$ ($x_{2, k} = 2 R_k + T$), Lemma~\ref{lem:ms}(2) and
+$a - 1 = 2 m + 4 > 2 m$ give $H_k(u) + (m - 1)(2 R_k - u/2) \le 2(m - 1) R_k + O_{P, x}(1)$
+across all three ranges of $u \in [u_0 - \rho_{2, k}, u_0 + \rho_{2, k}]$ (length
+$2 \rho_{2, k} \le 10 R_k$), so
+$V_W(x, \rho_{2, k}) \le C_2 R_k e^{2(m - 1) c_0 R_k} e^{c_0 \Psi(x_{2, k})}$ while
+$N_\Gamma(x, \rho_{2, k}) \ge e^{-c_0 a/2} e^{c_0 \Psi(x_{2, k})}$. The $e^{-2(m - 1) c_0 R_k}$
+factors cancel, yielding $F_{\Gamma, x}(\rho_{2, k})/F_{\Gamma, x}(\rho_{1, k})
+\ge (c_p/(C_v R_k)) e^{(3/10) c_0 R_k} \to \infty$ as $k \to \infty$ and refuting~\cite{use18}.
+\end{proof}
+
+\section{Constant Sectional Curvature: Real Hyperbolic Space}\label{sec:hyp}
+
+Model $\Hyp^{m + 1}$ as $M_W$ with $w_i(u) = u$ ($1 \le i \le m$), which is Cartan--Hadamard
+of constant sectional curvature $-1$
+(\leandecl{hyperbolic\_\allowbreak isCartanHadamard\allowbreak Manifold}{5521}), with origin
+$o = (0, 0)$ (\leandecl{hypOrigin}{5517}) and upper-half-space coordinates
+$(y_p, v_p) = (e^{p_0}, p') \in (0, \infty) \times \R^m$.
+
+\begin{proposition}[Hyperbolic distance and ball volume]\label{prop:hyp}
+Write $\mathrm{arccosh}(t) = \log(t + \sqrt{t^2 - 1})$ \textup{(}\leandecl{hAcosh}{5561}\textup{)}
+and $\chi(p, q) = 1 + ((y_p - y_q)^2 + \|v_p - v_q\|_2^2)/(2 y_p y_q)$
+\textup{(}\leandecl{hypCosh}{5564}\textup{)}. Then
+$d_{\Hyp^{m + 1}}(p, q) = \mathrm{arccosh}(\chi(p, q))$ for all $p, q \in \Hyp^{m + 1}$
+\textup{(}\leandecl{hyperbolic\_\allowbreak dist\_\allowbreak eq}{5804}\textup{)},
+$\Hyp^{m + 1}$ has homogeneous balls
+\textup{(}\leandecl{hyperbolic\_\allowbreak hasHomogeneous\allowbreak Balls}{6095}\textup{)},
+and for $m \ge 1$ there exist $0 < c_m \le C_m$ such that
+$c_m e^{m \rho} \le V_{\Hyp^{m + 1}}(x, \rho) \le C_m e^{m \rho}$ for all $x \in \Hyp^{m + 1}$
+and $\rho \ge 1$
+\textup{(}\leandecl{hyperbolic\_\allowbreak ballVolume\_\allowbreak bounds}{6226}\textup{)}.
+\end{proposition}
+
+\begin{proof}
+Differentiating $\mathrm{arccosh}(\chi(p, \gamma(t)) + \varepsilon)$ along any smooth path
+$\gamma$ from $p$ to $q$ via Cauchy--Schwarz and letting $\varepsilon \downarrow 0$ proves
+$\mathrm{arccosh}(\chi(p, q)) \le d_{\Hyp^{m + 1}}(p, q)$, while vertical lines ($v_p = v_q$)
+and orthogonal Euclidean semicircles ($v_p \ne v_q$) achieve equality. Dilations
+$D_s(u, v) = (u + s, e^s v)$ and translations $\tau_z(u, v) = (u, v + z)$ preserve both
+$\chi$ and $e^{-m u}\, du\, dv$ and act transitively, giving ball homogeneity;
+Proposition~\ref{prop:bds}(2) gives the $e^{m \rho}$ bounds for $\rho \ge 3$, and monotonicity
+extends them to $[1, 3]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hyp}]
+(1) Combining Lemma~\ref{lem:cov} ($R = \rho$, $r = 1$) with Proposition~\ref{prop:hyp} gives
+$c_1 e^{\delta \rho} V(x, 1) \le N_\Gamma(x, 2) C_m e^{m(\rho + 1)}$, forcing $\delta \le m$
+and $F_{\Gamma, x}(\rho_2) \le (c_2 C_m/(c_1 c_m)) F_{\Gamma, x}(\rho_1)$ for
+$\rho_2 \ge \rho_1 \ge \max(\rho_0, 1)$. For $\Gamma_r = \{\tau_z : z \in \Z^r \times \{0\}^{m - r}\}
+\cong \Z^r$ ($1 \le r \le m$), Lemma~\ref{lem:layer} yields
+$N_{\Gamma_r}(x, \rho) \asymp e^{(r/2)\rho}$ for $\rho \ge \max(2, 2 |u_0|)$, so the pure
+exponential statement applies with $\delta = r/2 < m$.
+
+(2) For $c_-, c_+ \in \R^m$ and $t > 0$, with $D_c(y, v) = y^2 + \|v - c\|_2^2$, the pairing
+$S_{c_-, c_+, t}(y, v) := \bigl(t^2 y/D_{c_-}(y, v),\, c_+ - t^2 (v - c_-)/D_{c_-}(y, v)\bigr)$
+(\leandecl{hypSchottky\allowbreak Pair}{6644}) satisfies $S_{c_-, c_+, t}^{-1} = S_{c_+, c_-, t}$,
+preserves $\chi$ (hence lies in $\mathrm{Isom}(\Hyp^{m + 1})$), and whenever
+$p \in \overline{\mathcal{U}}(c', t') := \{D_{c'} \le t'^2\}$ with
+$\|c_- - c'\|_2 \ge 2 t + 2 t'$ maps $p$ into $\overline{\mathcal{U}}(c_+, t)$ with
+$y_{S(p)} \le (4 t^2/\|c_- - c'\|_2^2) y_p$. Moreover, for all $G \ge 1$,
+$g_0 \in \{0, \dots, G - 1\}^m$, and $s > 0$, grouping by $q = \|g - g_0\|_\infty \in [1, G - 1]$
+(at most $2 m (3 q)^{m - 1}$ points) and using $\sum_{q = 1}^G q^{-1} \le 1 + \log G$ gives
+the pole-free bound (\leandecl{grid\_\allowbreak sum}{6695})
+\begin{equation}\label{eq:grid}
+  \sum_{g \in \{0, \dots, G - 1\}^m \setminus \{g_0\}} \|g - g_0\|_\infty^{-2 s}
+  \le 2 m \cdot 3^m (1 + \log G)\, G^{\max(m - 2 s, 0)}.
+\end{equation}
+
+Given $\delta \in (0, m/2]$, set $C_0 = \max(200 m, 200 m/\delta)$,
+$\alpha_k = 2\delta(1 - (k + 2)^{-1}) < m$, $r_k = C_0 (k + 2)^4$, $t_k = e^{-r_k}$,
+$M_k = \lfloor e^{\alpha_k r_k}\rfloor \ge 1$,
+$G_k = \max(2, \lceil 2 e^{(\alpha_k/m) r_k}\rceil)$, and $h_k = 2^{-(k + 2)}/G_k$ for
+$k \ge 0$, so $(1 - \alpha_k/m) r_k \ge 200 m (k + 2)^3$ and $2 M_k \le G_k^m$. Embed the
+signed level-$k$ letters $\mathcal{A}_k = \{k\} \times \{0, \dots, M_k - 1\} \times \{\pm\}$
+via $\iota_k$ into $\{0, \dots, G_k - 1\}^m$, place centers
+$c(a) = 2^{-(k + 1)} e_1 + h_k \iota_k(a) \in [0, 1]^m$ in disjoint dyadic cubes (giving
+$\|c(a) - c(b)\|_2 \ge 2 t(a) + 2 t(b)$ and $K(a, b) := 4 t(a)^2/\|c(\mathrm{src}(a)) -
+c(\mathrm{tgt}(b))\|_2^2 \le 1/4 \le e^{-1}$ whenever $\mathrm{src}(a) \ne \mathrm{tgt}(b)$),
+and let $\Gamma \le \mathrm{Isom}(\Hyp^{m + 1})$ be generated by
+$g_{k, j} = S_{c(k, j, -), c(k, j, +), t_k}$ over the countably infinite index set
+$\mathcal{I} = \{(k, j) : 0 \le j < M_k\}$. Right-to-left ping-pong induction gives, for every
+nonempty reduced word $w = a_1 \cdots a_\ell$,
+$e^{-d(o, \Phi(w) o)} \le y_{\Phi(w) o} \le W(w) := t(a_\ell)^2 \prod_{\nu = 1}^{\ell - 1}
+K(a_\nu, a_{\nu + 1}) \le \min(e^{-2 r_{\max(w)}}, e^{-\ell})$
+(\leandecl{sch\_\allowbreak rdiff}{6952}), implying freeness $\Gamma \cong F_{\mathcal{I}}$
+and discreteness (\leandecl{sch\_\allowbreak disc}{7032}), while Lemma~\ref{lem:layer}(1)
+gives $d(o, g_{k, j} o) \le 2 r_k + 2 m + 3$.
+
+For any $j \ge 0$ and $s \in (0, \delta + 1/2]$ obeying $(2 s - \alpha_j) r_j \ge 100 m (j + 2)^2$,
+both $\sum_{a \in \mathcal{A}_j} t(a)^{2 s} \le 2^{-(j + 3)}$ and
+$\sup_b \sum_{a \in \mathcal{A}_j,\, \mathrm{src}(a) \ne \mathrm{tgt}(b)} K(a, b)^s \le 2^{-(j + 3)}$
+by~\eqref{eq:grid} in both cases $2 s \le m$ and $2 s > m$
+(\leandecl{sch\_\allowbreak row}{7070}); hence summing $W(w)^s$ over all reduced words on
+levels $< K$ gives $\sum_{\gamma \in F} e^{-s\, d(o, \gamma o)} \le \sum_{\ell \ge 0} 4^{-\ell}
+\le 2$ (\leandecl{sch\_\allowbreak poinc}{6810}). For $s > \delta$ (using
+$s' = \min(s, \delta + 1/2)$), the gap holds for all $j \ge 0$, whereas for $0 \le s < \delta$
+the $M_k$ level-$k$ generators diverge, yielding $\delta(\Gamma) = \delta$. Finally, fix
+$x \in \Hyp^{m + 1}$, put $D = d(o, x)$, $\Delta = 4 D + 2 m + 4 > 0$, and for $k \ge 1$ put
+$\rho_k = 2 r_k - 2 D - 1$ and $s_k = (\alpha_{k - 1} + \alpha_k)/4$. Words with
+$d(o, \gamma o) \le 2 r_k - 1$ use only levels $< k$, where the gap holds for $s_k$, giving
+$N_\Gamma(x, \rho_k) \le 2 e^{2 s_k r_k}$, while the $M_k$ level-$k$ generators give
+$N_\Gamma(x, \rho_k + \Delta) \ge \frac{1}{2} e^{\alpha_k r_k}$. By Proposition~\ref{prop:hyp},
+$F_{\Gamma, x}(\rho_k + \Delta)/F_{\Gamma, x}(\rho_k)
+\ge (c_m/(4 C_m e^{m \Delta})) e^{(\alpha_k - 2 s_k) r_k} \to \infty$ since
+$(\alpha_k - 2 s_k) r_k \ge 200 (k + 2)^2$.
+\end{proof}
+
+Table~\ref{tab:regimes} summarizes the positive and negative regimes established in
+Theorems~\ref{thm:pos}--\ref{thm:hyp}; open boundary cases include arbitrary finitely generated
+groups under $-4 \le K_M \le -1$ and discrete subgroups of $\mathrm{Isom}(\Hyp^n)$ that are
+finitely generated (geometrically infinite) or have $\delta(\Gamma) \in ((n - 1)/2, n - 1)$.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of quasi-monotonicity regimes for $F_{\Gamma, x}(\rho) = N_\Gamma(x, \rho)/V(x, \rho)$.}\label{tab:regimes}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Geometry $(M, g)$ & Discrete subgroup $\Gamma$ & Regime & Quasi-decr. \\
+\midrule
+Proper ball-homogeneous & Cocompact, local doubling & all $\dim$ & Yes (eventual) \\
+Flat $\R^n$ ($K \equiv 0$) & Any discrete $\Gamma$ & $n \ge 1$ & Yes ($C = 5^n$, $\rho_0 = 0$) \\
+Isotropic warped $M_\psi$ & $\Gamma_{\mathrm{lat}} \cong \Z^{n - 1}$ (f.g.) & $0 < b \le \psi' \le a \le 2 b$ & Yes (eventual) \\
+Pinched $[-\kappa, -1]$ & $\Gamma \cong \Z^{n - 1}$ (f.g.) & $n \ge 2$, any $\kappa > 4$ & No ($\liminf = 0 < \limsup$) \\
+Pinched $[-\kappa, -1]$ & $\Gamma \cong \Z$ (f.g.\ cyclic) & $n \ge 2$ & No (refutes~\cite{use18}) \\
+Hyperbolic $\Hyp^n$ ($K \equiv -1$) & Pure exp.\ or $\Gamma_r \cong \Z^r$ & $n \ge 2$, $1 \le r \le n - 1$ & Yes (eventual) \\
+Hyperbolic $\Hyp^n$ ($K \equiv -1$) & Free Schottky $F_{\mathcal{I}}$ (inf.\ gen.) & $n \ge 2$, $\delta \in (0, \frac{n - 1}{2}]$ & No (bounded-step jumps) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formalization in Lean 4}\label{sec:lean}
+
+The development is formalized in \texttt{Mathoverflow291593.lean} (8,480 lines, toolchain
+Lean \texttt{v4.35.0-rc2}, namespace \texttt{Mathoverflow291593}) over Mathlib's smooth
+manifold, Riemannian bundle, connection, Haar-measure, and free-group libraries. All thirteen
+exported theorems compile with zero \texttt{sorry}, zero \texttt{decide} or
+\texttt{native\_decide}, default heartbeat limits, zero warnings under the Mathlib standard
+linter set, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}). Table~\ref{tab:lean} summarizes the file across all 261 named
+declarations (plus 15 typeclass instances on \texttt{WarpedSpace} in Section~3).
+
+\begin{table}[ht]
+\centering
+\caption{Structure of \texttt{Mathoverflow291593.lean} (261 named declarations plus 15 instances).}\label{tab:lean}
+\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Section & Lines & Mathematical content & Decls \\
+\midrule
+1 & 65--370 & Riemannian, Cartan--Hadamard, curvature, volume, and orbital definitions & 34 \\
+2 & 371--828 & Ball-homogeneous covering, cocompact and $\R^n$ bounds (Thm.~\ref{thm:pos}) & 13 \\
+3 & 829--3731 & Multi-warped manifolds, Levi-Civita, curvature, layer/volume bounds & 106 \\
+4 & 3732--5501 & Sharp $1/4$-pinching dichotomy and cyclic refutation (Thms.~\ref{thm:pinch}, \ref{thm:cyc}) & 65 \\
+5 & 5502--8381 & Hyperbolic space $\Hyp^n$, exact distance, and Schottky groups (Thm.~\ref{thm:hyp}) & 43 \\
+\midrule
+Total & 1--8480 & 13 exported theorems, axiom checks (\texttt{\#L8382--\#L8480}), 15 instances & 261 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{BO69}
+R.~L. Bishop and B.~O'Neill, \emph{Manifolds of negative curvature}, Trans.\ Amer.\ Math.\
+Soc.\ \textbf{145} (1969), 1--49, doi:10.1090/S0002-9947-1969-0251664-4.
+
+\bibitem{Coo93}
+M.~Coornaert, \emph{Mesures de Patterson--Sullivan sur le bord d'un espace hyperbolique au
+sens de Gromov}, Pacific J.\ Math.\ \textbf{159} (1993), no.~2, 241--270,
+doi:10.2140/pjm.1993.159.241.
+
+\bibitem{DOP00}
+F.~Dal'bo, J.-P. Otal, and M.~Peigne, \emph{Series de Poincare des groupes geometriquement
+finis}, Israel J.\ Math.\ \textbf{118} (2000), no.~1, 109--124, doi:10.1007/BF02803518.
+
+\bibitem{DPPS09}
+F.~Dal'Bo, M.~Peigne, J.-C. Picaud, and A.~Sambusetti, \emph{On the growth of nonuniform
+lattices in pinched negatively curved manifolds}, J.\ Reine Angew.\ Math.\ \textbf{627}
+(2009), 31--52, doi:10.1515/CRELLE.2009.010.
+
+\bibitem{DPPS17}
+F.~Dal'Bo, M.~Peigne, J.-C. Picaud, and A.~Sambusetti, \emph{Convergence and counting in
+infinite measure}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{67} (2017), no.~2, 483--520,
+doi:10.5802/aif.3089.
+
+\bibitem{DPPS19}
+F.~Dal'Bo, M.~Peigne, J.-C. Picaud, and A.~Sambusetti, \emph{Asymptotic geometry of negatively
+curved manifolds of finite volume}, Ann.\ Sci.\ Ec.\ Norm.\ Super.\ (4) \textbf{52} (2019),
+no.~6, 1459--1485, doi:10.24033/asens.2413.
+
+\bibitem{Pei11}
+M.~Peigne, \emph{On some exotic Schottky groups}, Discrete Contin.\ Dyn.\ Syst.\ \textbf{31}
+(2011), no.~2, 559--579, doi:10.3934/dcds.2011.31.559.
+
+\bibitem{PTV20}
+M.~Peigne, S.~Tapie, and P.~Vidotto, \emph{Orbital counting for some convergent groups}, Ann.\
+Inst.\ Fourier (Grenoble) \textbf{70} (2020), no.~3, 1307--1340, doi:10.5802/aif.3335.
+
+\bibitem{Rob02}
+T.~Roblin, \emph{Sur la fonction orbitale des groupes discrets en courbure negative}, Ann.\
+Inst.\ Fourier (Grenoble) \textbf{52} (2002), no.~1, 145--151, doi:10.5802/aif.1880.
+
+\bibitem{Rob03}
+T.~Roblin, \emph{Ergodicite et equidistribution en courbure negative}, Mem.\ Soc.\ Math.\ Fr.\
+(N.S.) \textbf{95} (2003), 1--96, doi:10.24033/msmf.408.
+
+\bibitem{Sul79}
+D.~Sullivan, \emph{The density at infinity of a discrete group of hyperbolic motions}, Inst.\
+Hautes Etudes Sci.\ Publ.\ Math.\ \textbf{50} (1979), 171--202, doi:10.1007/BF02684773.
+
+\bibitem{use18}
+\texttt{user50806}, \emph{Does the orbital function divided by the volume of a ball decrease?},
+MathOverflow question~291593, asked and edited January~28, 2018,
+\url{https://mathoverflow.net/questions/291593}.
+
+\end{thebibliography}
+
+\end{document}
