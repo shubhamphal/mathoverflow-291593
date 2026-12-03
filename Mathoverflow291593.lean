@@ -3675,7 +3675,7 @@ lemma wBall_bds (hm : 0 < m) {b a : ℝ} (hb : 0 < b)
         rw [prod_const, card_univ, card_fin]
       rw [hpow, Real.exp_sum, ← prod_mul_distrib]
       gcongr with i
-      dsimp [Llo]
+      -- factorwise lower bound
       have hw : W.w i ((ρ + u₀ + u) / 2) - a ≤ W.w i ((ρ + u₀ + u) / 2 - 1) := by
         have hm1 := wSub_le (W.smooth i) (hwa i)
           (by linarith : (ρ + u₀ + u) / 2 - 1 ≤ (ρ + u₀ + u) / 2)
@@ -3791,8 +3791,8 @@ theorem orbitalVolume_quasiDecreasing_of_quarterPinched {m : ℕ} (hm : 0 < m)
           (2 * layerConst b + 1) * exp (ψ (u₀ + ρ₂ / 2)) := by linarith
       calc ∏ _i : Fin m, (2 * layerConst b * exp (ψ (u₀ + ρ₂ / 2)) + 1)
           ≤ ∏ _i : Fin m, ((2 * layerConst b + 1) * exp (ψ (u₀ + ρ₂ / 2))) :=
-            by have := lC_pos hb; gcongr
-               exact hfac
+            by have := lC_pos hb
+               gcongr
         _ = CN * (exp (ψ (u₀ + ρ₂ / 2))) ^ m := by
             rw [prod_mul_distrib, prod_const, prod_const, card_univ, card_fin]
         _ = CN * exp ((m : ℝ) * ψ (u₀ + ρ₂ / 2)) := by rw [← exp_nat_mul]
