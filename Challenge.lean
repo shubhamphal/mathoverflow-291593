@@ -30,6 +30,8 @@ real hyperbolic Schottky counterexamples (`hyperbolic_schottky_counterexample`).
 
 @[expose] public section
 
+set_option maxSynthPendingDepth 3
+
 namespace Mathoverflow291593
 
 open Real (exp_le_one_iff exp_lt_one_iff exp_le_exp exp_lt_exp exp_nat_mul exp_add exp_sub
