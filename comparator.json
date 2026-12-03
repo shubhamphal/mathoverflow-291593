@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow291593.cocompact_orbitalVolume_quasiDecreasing",
+    "Mathoverflow291593.euclidean_isCartanHadamardManifold",
+    "Mathoverflow291593.euclidean_orbitalVolume_quasiDecreasing",
+    "Mathoverflow291593.orbitalVolume_quasiDecreasing_of_quarterPinched",
+    "Mathoverflow291593.superQuarterPinched_fg_counterexample",
+    "Mathoverflow291593.cyclic_pinchedHadamard_counterexample",
+    "Mathoverflow291593.mathoverflow_291593",
+    "Mathoverflow291593.hyperbolic_isCartanHadamardManifold",
+    "Mathoverflow291593.hyperbolic_dist_eq",
+    "Mathoverflow291593.hyperbolic_ballVolume_bounds",
+    "Mathoverflow291593.hyperbolic_pureExponential_quasiDecreasing",
+    "Mathoverflow291593.hyperbolic_parabolic_quasiDecreasing",
+    "Mathoverflow291593.hyperbolic_schottky_counterexample"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

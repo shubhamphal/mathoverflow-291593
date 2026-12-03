@@ -1,0 +1,187 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Non-Monotonicity and a Sharp Quarter-Pinching Dichotomy for Volume-Normalized Orbital Counting on Cartan-Hadamard Manifolds (MathOverflow 291593)"
+  description: >-
+    Complete, self-contained Lean 4 negative resolution and sharp geometric
+    classification of MathOverflow question 291593 (posed by user50806 on
+    January 28, 2018), together with the companion AMS LaTeX paper in
+    paper/mathoverflow_291593.tex. Studying the asymptotic quasi-monotonicity of
+    the volume-normalized orbital ratio F_{Gamma, x}(rho) = N_Gamma(x, rho) /
+    V(x, rho) for discrete isometry subgroups Gamma <= Isom(M) of smooth
+    Cartan-Hadamard n-manifolds M, we prove: (1) universal positive
+    quasi-monotonicity for cocompact discrete groups on ball-homogeneous proper
+    spaces and for every discrete subgroup Gamma <= Isom(R^n) (n >= 1) with
+    threshold rho_0 = 0 and group-independent constant C = 5^n; (2) full
+    Cartan-Hadamard geometry of smooth multi-warped manifolds R x R^{n - 1} and
+    a sharp 1/4-pinching dichotomy for the finitely generated horospherical
+    lattice Gamma = Z^{n - 1} (eventually quasi-decreasing whenever
+    0 < b <= psi' <= a <= 2 b, whereas for every n >= 2 and every kappa > 4
+    there exists a Cartan-Hadamard n-manifold with sectional curvatures pinched
+    in [-kappa, -1] and discrete Gamma = Z^{n - 1} having liminf F_{Gamma, x} = 0
+    < limsup F_{Gamma, x} < infinity at every x), together with anisotropic
+    pinched negatively curved counterexamples with infinite cyclic Gamma = Z in
+    every dimension n >= 2; and (3) in constant sectional curvature K = -1
+    (real hyperbolic space H^n, n >= 2), quasi-monotonicity for pure-exponential
+    and rank-r parabolic subgroups versus countably infinitely generated
+    discrete free Schottky counterexamples of every prescribed critical exponent
+    delta in (0, (n - 1)/2] exhibiting unbounded multiplicative jumps across a
+    bounded step Delta(x) > 0 at every x in H^n.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.DG", "math.GR", "math.MG", "math.DS"]
+  msc2020: ["53C20", "20F65", "53C21", "20H10", "37D40", "51M10"]
+
+sources:
+  - title: "Non-Monotonicity and a Sharp Quarter-Pinching Dichotomy for Volume-Normalized Orbital Counting on Cartan-Hadamard Manifolds"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_291593.tex"
+    relationship: "other"
+    note: "Original negative resolution of MathOverflow question 291593 (including finitely generated Z and Z^{n - 1} groups in strictly pinched negative curvature for all n >= 2 and infinitely generated free Schottky groups of prescribed critical exponent delta in (0, (n - 1)/2] in constant curvature K = -1), sharp 1/4-pinching dichotomy, and positive cocompact, Euclidean, and hyperbolic theorems; formalized in Mathoverflow291593.lean with AMS paper paper/mathoverflow_291593.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Does the orbital function divided by the volume of a ball decrease?"
+    authors:
+      - "user50806"
+    type: "website"
+    location: "https://mathoverflow.net/questions/291593"
+    relationship: "background"
+    note: "Source MathOverflow question 291593 (asked and edited January 28, 2018), asking whether N_Gamma(x, rho) / V(x, rho) is asymptotically decreasing or at least eventually quasi-decreasing for every discrete (in particular finitely generated) isometry group Gamma of a Cartan-Hadamard manifold."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof in Lean 4 with Mathlib of all thirteen
+    exported theorems: cocompact_orbitalVolume_quasiDecreasing,
+    euclidean_isCartanHadamardManifold,
+    euclidean_orbitalVolume_quasiDecreasing,
+    orbitalVolume_quasiDecreasing_of_quarterPinched,
+    superQuarterPinched_fg_counterexample,
+    cyclic_pinchedHadamard_counterexample, mathoverflow_291593,
+    hyperbolic_isCartanHadamardManifold, hyperbolic_dist_eq,
+    hyperbolic_ballVolume_bounds,
+    hyperbolic_pureExponential_quasiDecreasing,
+    hyperbolic_parabolic_quasiDecreasing, and
+    hyperbolic_schottky_counterexample, including first-principles verification
+    of the Levi-Civita connection, sectional curvature formula, completeness,
+    and Riemannian volume measure on smooth multi-warped manifolds and real
+    hyperbolic space H^{m + 1}.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 120 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 291593 (user50806, January 2018); formalized directly against Mathlib's Riemannian manifold and covariant-derivative hierarchy without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the sharp 1/4-pinching warped-product dichotomy, infinite cyclic anisotropic counterexamples, and constant-curvature multi-scale Schottky counterexamples, wrote Mathoverflow291593.lean, and prepared paper/mathoverflow_291593.tex."
+
+fidelity:
+  divergences: >-
+    None. IsCartanHadamardManifold formalizes a complete, connected, simply
+    connected smooth C^infty Riemannian n-manifold (with metric induced by
+    Riemannian path length via IsRiemannianManifold) of nonpositive sectional
+    curvature with respect to its torsion-free, metric-compatible Levi-Civita
+    connection (using the standard curvature sign <R(X, Y) Y, X> <= 0, verified
+    non-vacuously by K = 0 on R^n and K = -1 on H^{m + 1}); IsRiemannianVolume
+    formalizes the chart-wise sqrt(det(g_{ij})) density (proved unique);
+    IsDiscreteIsometrySubgroup formalizes proper discontinuity (proved
+    equivalent to finiteness of orbital balls on proper spaces); and
+    mathoverflow_291593 refutes eventual quasi-decreasingness (and therefore
+    also asymptotic decreasingness) already for finitely generated cyclic
+    Gamma = Z on strictly pinched negatively curved Cartan-Hadamard n-manifolds
+    for every n >= 2.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all thirteen exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity audit against MathOverflow question 291593, independent numerical verification of the multi-warped Levi-Civita and sectional-curvature identities, super-1/4-pinched plateau kernel bounds, and hyperbolic Schottky inversion isometry and spectral-gap schedule, and programmatic declaration-level alignment check against paper/mathoverflow_291593.tex."
+
+alignment:
+  namespace: "Mathoverflow291593"
+  statements:
+    - source: "Theorem 1.1(1) (paper/mathoverflow_291593.tex); eventual quasi-monotonicity for cocompact groups on ball-homogeneous proper spaces"
+      lean: "Mathoverflow291593.cocompact_orbitalVolume_quasiDecreasing"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Proves F_{Gamma, x} is eventually quasi-decreasing under ball homogeneity, proper discontinuity, cocompactness, and local additive doubling."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_291593.tex); flat Cartan-Hadamard structure on R^n"
+      lean: "Mathoverflow291593.euclidean_isCartanHadamardManifold"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Verifies IsCartanHadamardManifold, constant sectional curvature 0, and IsRiemannianVolume for EuclideanSpace R (Fin n)."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_291593.tex); universal 5^n quasi-monotonicity on R^n from rho_0 = 0"
+      lean: "Mathoverflow291593.euclidean_orbitalVolume_quasiDecreasing"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Proves F_{Gamma, x}(rho_2) <= 5^n F_{Gamma, x}(rho_1) for all 0 < rho_1 <= rho_2 and every discrete subgroup Gamma <= Isom(R^n), n >= 1."
+    - source: "Theorem 1.2(1) (paper/mathoverflow_291593.tex); positive 1/4-pinched regime for horospherical lattices"
+      lean: "Mathoverflow291593.orbitalVolume_quasiDecreasing_of_quarterPinched"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Establishes eventual quasi-monotonicity of F_{Gamma_lat, x} at every x when 0 < b <= psi' <= a <= 2 b on the isotropic warped manifold M_psi."
+    - source: "Theorem 1.2(2) (paper/mathoverflow_291593.tex); super-1/4-pinched finitely generated Z^{n - 1} counterexamples for all n >= 2 and kappa > 4"
+      lean: "Mathoverflow291593.superQuarterPinched_fg_counterexample"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Constructs [-kappa, -1]-pinched Cartan-Hadamard n-manifolds with discrete Gamma = Z^{n - 1} satisfying liminf F_{Gamma, x} = 0 < limsup F_{Gamma, x} < infinity at every x."
+    - source: "Theorem 1.4 (paper/mathoverflow_291593.tex); infinite cyclic pinched negatively curved counterexamples for all n >= 2"
+      lean: "Mathoverflow291593.cyclic_pinchedHadamard_counterexample"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Constructs for every n >= 2 a [-kappa, -1]-pinched Cartan-Hadamard n-manifold and discrete Gamma = Z for which F_{Gamma, x} fails quasi-decreasingness and asymptotic decreasingness at every x."
+    - source: "Theorem 1.4 (paper/mathoverflow_291593.tex); negative resolution of MathOverflow question 291593"
+      lean: "Mathoverflow291593.mathoverflow_291593"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Refutes that every finitely generated discrete isometry subgroup of every Cartan-Hadamard n-manifold (n >= 1) has eventually quasi-decreasing volume-normalized orbital ratio."
+    - source: "Proposition 5.1 (paper/mathoverflow_291593.tex); Cartan-Hadamard structure of constant sectional curvature -1 on H^{m + 1}"
+      lean: "Mathoverflow291593.hyperbolic_isCartanHadamardManifold"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Verifies IsCartanHadamardManifold, HasConstantSectionalCurvature (-1), and IsRiemannianVolume on HyperbolicSpace m."
+    - source: "Proposition 5.1(1) (paper/mathoverflow_291593.tex); exact upper-half-space arccosh Riemannian distance formula on H^{m + 1}"
+      lean: "Mathoverflow291593.hyperbolic_dist_eq"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Proves dist p q = arccosh(1 + ((y_p - y_q)^2 + ||v_p - v_q||^2) / (2 y_p y_q)) on HyperbolicSpace m."
+    - source: "Proposition 5.1(2) (paper/mathoverflow_291593.tex); uniform two-sided exponential ball-volume scaling on H^{m + 1}"
+      lean: "Mathoverflow291593.hyperbolic_ballVolume_bounds"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Proves c_m exp(m rho) <= V_{H^{m + 1}}(x, rho) <= C_m exp(m rho) for all x in H^{m + 1} and rho >= 1 (m >= 1)."
+    - source: "Theorem 1.5(1) (paper/mathoverflow_291593.tex); pure-exponential orbital growth implies delta <= m and quasi-monotonicity in H^{m + 1}"
+      lean: "Mathoverflow291593.hyperbolic_pureExponential_quasiDecreasing"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Establishes delta <= m and eventual quasi-monotonicity of F_{Gamma, x} whenever N_Gamma(x, rho) is comparable to exp(delta rho)."
+    - source: "Theorem 1.5(1) (paper/mathoverflow_291593.tex); eventual quasi-monotonicity for rank-r parabolic lattices in H^{m + 1}"
+      lean: "Mathoverflow291593.hyperbolic_parabolic_quasiDecreasing"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Constructs discrete finitely generated Gamma_r = Z^r in Isom(H^{m + 1}) (1 <= r <= m) with eventually quasi-decreasing ratio at every x."
+    - source: "Theorem 1.5(2) (paper/mathoverflow_291593.tex); multi-scale discrete free Schottky counterexamples in H^{m + 1} with prescribed critical exponent"
+      lean: "Mathoverflow291593.hyperbolic_schottky_counterexample"
+      module: "Mathoverflow291593"
+      status: "proved"
+      note: "Constructs for every m >= 1 and delta in (0, m/2] a countably infinitely generated discrete free group Gamma <= Isom(H^{m + 1}) of exact critical exponent delta with unbounded bounded-step jumps in F_{Gamma, x} at every x."
