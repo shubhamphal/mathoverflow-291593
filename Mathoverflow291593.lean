@@ -3674,7 +3674,7 @@ lemma wBall_bds (hm : 0 < m) {b a : ℝ} (hb : 0 < b)
           ∏ _i : Fin m, (2 * exp (-a) / sqrt (m : ℝ)) := by
         rw [prod_const, card_univ, card_fin]
       rw [hpow, Real.exp_sum, ← prod_mul_distrib]
-      refine Finset.prod_le_prod (fun _ _ => by positivity) fun i _ => ?_
+      refine Finset.prod_le_prod₀ (fun _ _ => by positivity) fun i _ => ?_
       dsimp only [Llo]
       have hw : W.w i ((ρ + u₀ + u) / 2) - a ≤ W.w i ((ρ + u₀ + u) / 2 - 1) := by
         have hm1 := wSub_le (W.smooth i) (hwa i)
